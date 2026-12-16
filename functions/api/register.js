@@ -9,6 +9,7 @@ import {
 export async function onRequestPost({ request, env }) {
   try {
     const body = await request.json();
+
     const username = String(body.username || "").trim();
     const password = String(body.password || "");
 
@@ -24,9 +25,10 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
-    // Имя администратора нельзя занять через регистрацию.
     if (username.toLowerCase() === "patanya66off") {
-      return json({ error: "Это имя зарезервировано." }, 403);
+      return json({
+        error: "Это имя зарезервировано."
+      }, 403);
     }
 
     const exists = await env.DB.prepare(
@@ -34,7 +36,9 @@ export async function onRequestPost({ request, env }) {
     ).bind(username).first();
 
     if (exists) {
-      return json({ error: "Такой аккаунт уже существует." }, 409);
+      return json({
+        error: "Такой аккаунт уже существует."
+      }, 409);
     }
 
     const passwordHash = await hashPassword(password);
@@ -43,7 +47,9 @@ export async function onRequestPost({ request, env }) {
       "INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'user')"
     ).bind(username, passwordHash).run();
 
-    const token = await createSession(env, result.meta.last_row_id);
+    const userId = result.meta.last_row_id;
+
+    const token = await createSession(env, userId);
 
     return json({
       success: true,
@@ -53,6 +59,10 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
-    return json({ error: "Не удалось создать аккаунт." }, 500);
+    console.error("REGISTER ERROR:", error);
+
+    return json({
+      error: "Ошибка регистрации: " + String(error.message || error)
+    }, 500);
   }
 }
