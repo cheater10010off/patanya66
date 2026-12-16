@@ -2,103 +2,125 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>patanya66ии</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg,#101426,#242044);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 500px;
-      padding: 30px;
-      border-radius: 22px;
-      background: #ffffff12;
-      border: 1px solid #ffffff25;
-      text-align: center;
-      box-shadow: 0 15px 50px #0005;
-    }
-    h1 { font-size: 32px; }
-    h1 span { color: #a78bfa; }
-    p { color: #c5c6d5; line-height: 1.6; }
-    input,button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 12px;
-      font-size: 16px;
-    }
-    input { background: #ffffff18; color: white; }
-    button {
-      background: #8b5cf6;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    #answer {
-      text-align: left;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>patanya66ии</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;padding:20px;
+font-family:Arial,sans-serif;color:white;
+background:linear-gradient(135deg,#101426,#242044);
+display:flex;align-items:center;justify-content:center
+}
+.card{
+width:100%;max-width:480px;padding:28px;
+border-radius:22px;background:#ffffff12;
+border:1px solid #ffffff25;text-align:center
+}
+h1 span{color:#a78bfa}
+input,button{
+width:100%;padding:14px;margin-top:12px;
+border:0;border-radius:12px;font-size:16px
+}
+input{background:#ffffff18;color:white}
+button{background:#8b5cf6;color:white;font-weight:bold;cursor:pointer}
+.secondary{background:#ffffff20}
+p{color:#d0cde0;line-height:1.5}
+#answer{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.hidden{display:none}
+</style>
 </head>
 <body>
-  <main class="card">
-    <h1>patanya66<span>ии</span></h1>
-    <p>Твой уютный искусственный интеллект 🤖</p>
+<main class="card">
+<h1>patanya66<span>ии</span></h1>
+<p>Твой уютный искусственный интеллект 🤖</p>
 
-    <input id="message" placeholder="Напиши что-нибудь ИИ...">
-    <button id="send" onclick="sendMessage()">Отправить</button>
-    <p id="answer">Привет! Я готов к общению 🤖</p>
-  </main>
+<section id="auth">
+<input id="username" placeholder="Имя пользователя" maxlength="20">
+<input id="password" type="password" placeholder="Пароль">
+<button onclick="auth('login')">Войти</button>
+<button class="secondary" onclick="auth('register')">Создать аккаунт</button>
+<p id="authMessage"></p>
+</section>
 
-  <script>
-    async function sendMessage() {
-      const input = document.getElementById("message");
-      const answer = document.getElementById("answer");
-      const button = document.getElementById("send");
-      const message = input.value.trim();
+<section id="chat" class="hidden">
+<p id="welcome"></p>
+<input id="message" placeholder="Напиши что-нибудь ИИ...">
+<button onclick="sendMessage()">Отправить</button>
+<button class="secondary" onclick="logout()">Выйти</button>
+<p id="answer"></p>
+</section>
+</main>
 
-      if (!message) {
-        answer.textContent = "Напиши сообщение!";
-        return;
-      }
+<script>
+const $ = id => document.getElementById(id);
 
-      button.disabled = true;
-      answer.textContent = "ИИ думает... 🤖";
+async function api(url,body){
+const response=await fetch(url,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+credentials:"same-origin",
+body:JSON.stringify(body)
+});
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||"Ошибка сервера");
+return data;
+}
 
-      try {
-        const response = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify({ message })
-        });
+async function auth(type){
+const username=$("username").value.trim();
+const password=$("password").value;
+$("authMessage").textContent="Подождите...";
+try{
+const data=await api("/api/"+type,{username,password});
+showChat(data.username||username);
+}catch(e){
+$("authMessage").textContent=e.message;
+}
+}
 
-        const data = await response.json();
+function showChat(username){
+$("auth").classList.add("hidden");
+$("chat").classList.remove("hidden");
+$("welcome").textContent="Привет, "+username+"! 🤖";
+}
 
-        if (!response.ok) {
-          throw new Error(data.error || "Ошибка сервера: " + response.status);
-        }
+async function sendMessage(){
+const message=$("message").value.trim();
+if(!message){$("answer").textContent="Напиши сообщение!";return;}
+$("answer").textContent="ИИ думает...";
+try{
+const data=await api("/api/chat",{message});
+$("answer").textContent=data.reply;
+}catch(e){
+$("answer").textContent="Ошибка: "+e.message;
+}
+}
 
-        answer.textContent = data.reply || "Пустой ответ от ИИ.";
-      } catch (error) {
-        answer.textContent = "Ошибка: " + error.message;
-      } finally {
-        button.disabled = false;
-      }
-    }
-  </script>
+async function logout(){
+try{
+await api("/api/logout",{});
+$("chat").classList.add("hidden");
+$("auth").classList.remove("hidden");
+$("password").value="";
+$("authMessage").textContent="Ты вышел из аккаунта.";
+}catch(e){
+$("answer").textContent=e.message;
+}
+}
+
+async function checkLogin(){
+try{
+const response=await fetch("/api/me",{credentials:"same-origin"});
+if(!response.ok)return;
+const data=await response.json();
+if(data.user)showChat(data.user.username);
+else if(data.username)showChat(data.username);
+}catch(e){}
+}
+
+checkLogin();
+</script>
 </body>
 </html>
