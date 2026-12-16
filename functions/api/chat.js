@@ -36,7 +36,7 @@ export async function onRequestPost({ request, env }) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: env.OPENAI_MODEL || "gpt-4o-mini",
+          model: "gpt-4o-mini",
           instructions: "Ты дружелюбный помощник сайта patanya66ии. Отвечай на русском языке, если пользователь не попросил другой язык.",
           input: message,
           store: false,
@@ -48,8 +48,13 @@ export async function onRequestPost({ request, env }) {
     const data = await response.json();
 
     if (!response.ok) {
+      console.error("OPENAI ERROR:", response.status, data.error);
+
       return json({
-        error: "Ошибка OpenAI API. Проверь ключ и доступ к модели."
+        error: "OpenAI API: " +
+          (data.error?.message || "Неизвестная ошибка"),
+        code: data.error?.code || null,
+        status: response.status
       }, 502);
     }
 
@@ -64,12 +69,16 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "ИИ не вернул ответ." }, 502);
     }
 
-    return json({ success: true, reply });
+    return json({
+      success: true,
+      reply
+    });
 
   } catch (error) {
+    console.error("CHAT ERROR:", error);
+
     return json({
-      error: "Не удалось связаться с OpenAI."
+      error: "Ошибка сервера: " + String(error.message || error)
     }, 500);
   }
 }
-
