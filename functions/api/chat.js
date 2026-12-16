@@ -6,7 +6,6 @@ import {
 
 export async function onRequestPost({ request, env }) {
   try {
-    // Проверяем, что пользователь вошёл в аккаунт.
     const user = await getUserFromRequest(request, env);
 
     if (!user) {
@@ -14,7 +13,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (!env.OPENAI_API_KEY) {
-      return json({ error: "API-ключ ChatGPT ещё не настроен." }, 503);
+      return json({ error: "API-ключ OpenAI не настроен." }, 503);
     }
 
     const body = await request.json();
@@ -50,7 +49,7 @@ export async function onRequestPost({ request, env }) {
 
     if (!response.ok) {
       return json({
-        error: "Ошибка при обращении к ChatGPT. Проверь настройки API."
+        error: "Ошибка OpenAI API. Проверь ключ и доступ к модели."
       }, 502);
     }
 
@@ -62,12 +61,15 @@ export async function onRequestPost({ request, env }) {
       .join("\n");
 
     if (!reply) {
-      return json({ error: "ChatGPT не вернул ответ." }, 502);
+      return json({ error: "ИИ не вернул ответ." }, 502);
     }
 
     return json({ success: true, reply });
 
   } catch (error) {
-    return json({ error: "Не удалось связаться с ChatGPT." }, 500);
+    return json({
+      error: "Не удалось связаться с OpenAI."
+    }, 500);
   }
 }
+
