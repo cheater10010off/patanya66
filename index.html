@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>patanya66ии</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #101426, #242044);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 500px;
+      padding: 30px;
+      border-radius: 22px;
+      background: #ffffff12;
+      border: 1px solid #ffffff25;
+      text-align: center;
+      box-shadow: 0 15px 50px #0005;
+    }
+    h1 { font-size: 32px; }
+    h1 span { color: #a78bfa; }
+    p { color: #c5c6d5; line-height: 1.6; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+    input { background: #ffffff18; color: white; }
+    button {
+      background: #8b5cf6;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #7544dc; }
+    #answer { text-align: left; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>patanya66<span>ии</span></h1>
+    <p>Твой уютный искусственный интеллект 🤖</p>
+
+    <input id="message" placeholder="Напиши что-нибудь ИИ...">
+    <button onclick="sendMessage()">Отправить</button>
+
+    <p id="answer">Привет! Скоро мы подключим настоящий ChatGPT.</p>
+  </main>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById("message");
+      const answer = document.getElementById("answer");
+      const message = input.value.trim();
+
+      if (!message) {
+        answer.textContent = "Напиши сообщение!";
+        return;
+      }
+
+      answer.textContent = "Подключение ИИ...";
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Ошибка");
+        answer.textContent = data.reply;
+      } catch (error) {
+        answer.textContent = "ИИ пока не подключён. Мы скоро это исправим!";
+      }
+    }
+  </script>
+</body>
+</html>
