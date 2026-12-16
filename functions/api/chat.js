@@ -36,7 +36,7 @@ export async function onRequestPost({ request, env }) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: env.OPENAI_MODEL || "gpt-6.3-astra",
+          model: env.OPENAI_MODEL || "gpt-4o-mini",
           instructions: "Ты дружелюбный помощник сайта patanya66ии. Отвечай на русском языке, если пользователь не попросил другой язык.",
           input: message,
           store: false,
