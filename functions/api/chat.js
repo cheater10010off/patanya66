@@ -29,20 +29,23 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Сообщение слишком длинное." }, 400);
     }
 
+    const folderId = env.YANDEX_FOLDER_ID;
+
     const response = await fetch(
       "https://ai.api.cloud.yandex.net/v1/responses",
       {
         method: "POST",
         headers: {
           "Authorization": `Api-Key ${env.YANDEX_API_KEY}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "x-folder-id": folderId
         },
         body: JSON.stringify({
-          model: `gpt://${env.YANDEX_FOLDER_ID}/yandexgpt-5-lite`,
-          input:
+          model: `gpt://${folderId}/yandexgpt-lite`,
+          instructions:
             "Ты дружелюбный помощник сайта patanya66ии. " +
-            "Отвечай на русском языке, если пользователь не попросил другой язык.\n\n" +
-            message,
+            "Отвечай на русском языке, если пользователь не попросил другой язык.",
+          input: message,
           max_output_tokens: 1500
         })
       }
@@ -55,7 +58,9 @@ export async function onRequestPost({ request, env }) {
 
       return json({
         error: "Ошибка YandexGPT: " +
-          (data.message || data.error?.message || JSON.stringify(data)),
+          (data.message ||
+           data.error?.message ||
+           JSON.stringify(data)),
         status: response.status
       }, 502);
     }
